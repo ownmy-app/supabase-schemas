@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-supabase-schemas — per-tenant PostgreSQL schema manager for Supabase.
+supabase-schemas - per-tenant PostgreSQL schema manager for Supabase.
 
 Manages isolated schemas within a single Supabase instance.
 Each tenant gets its own schema (app_<id>) while sharing auth.users.
@@ -393,7 +393,7 @@ def clone_schema(source_id: str, target_id: str, conn=None) -> str:
     Copies tables with indexes/constraints via CREATE TABLE ... (LIKE ... INCLUDING ALL),
     recreates views by rewriting their definitions to reference the target schema,
     and clones functions by replacing the source schema name in their bodies.
-    Does NOT copy data — only structure.
+    Does NOT copy data - only structure.
 
     Args:
         source_id: The source tenant ID to clone from

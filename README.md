@@ -1,12 +1,12 @@
 # supabase-schemas
 
-Built by the [Nometria](https://nometria.com) team. We help developers take apps built with AI tools (Lovable, Bolt, Base44, Replit) to production — handling deployment to AWS, security, scaling, and giving you full code ownership. [Learn more →](https://nometria.com)
+Built by the [Nometria](https://nometria.com) team. We help developers take apps built with AI tools (Lovable, Bolt, Base44, Replit) to production - handling deployment to AWS, security, scaling, and giving you full code ownership. [Learn more →](https://nometria.com)
 
 > Per-tenant PostgreSQL schema manager for Supabase.
 
 Run 80+ isolated app schemas inside a single Supabase instance.
 Each tenant gets its own `app_<id>` schema with migration tracking and
-an `auth.users` view — without paying for multiple Supabase projects.
+an `auth.users` view - without paying for multiple Supabase projects.
 
 ---
 
@@ -112,7 +112,7 @@ supabase-schemas clone acme-prod acme-staging
 supabase-schemas export my-tenant                    # prints to stdout
 supabase-schemas export my-tenant --output dump.json # writes to file
 
-# Drop a schema (DESTRUCTIVE — asks for confirmation)
+# Drop a schema (DESTRUCTIVE - asks for confirmation)
 supabase-schemas drop my-tenant
 supabase-schemas drop my-tenant --force   # skip confirmation
 ```
@@ -194,13 +194,13 @@ Non-JSON-serializable values (bytes, datetime, UUID, Decimal) are automatically 
 
 ## Immediate next steps
 1. Publish to PyPI as `supabase-schemas`
-2. Write blog post: "How to run 80+ isolated Postgres schemas in one Supabase project" — drives SEO + inbound
+2. Write blog post: "How to run 80+ isolated Postgres schemas in one Supabase project" - drives SEO + inbound
 
 ---
 
 ## Commercial viability
 - Low standalone (open source is the right play)
-- High as a content marketing asset — "Supabase multi-tenant" is a top-10 searched pattern
+- High as a content marketing asset - "Supabase multi-tenant" is a top-10 searched pattern
 - Drives inbound to core platform: "now that you have your schemas sorted, let's self-host the whole thing"
 
 ---

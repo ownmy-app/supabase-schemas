@@ -1,4 +1,4 @@
-"""Tests for supabase-schemas — no live DB required."""
+"""Tests for supabase-schemas - no live DB required."""
 import pytest
 import json
 import sys

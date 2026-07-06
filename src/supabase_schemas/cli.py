@@ -10,6 +10,14 @@ from .schema_manager import (
     clone_schema,
     export_schema,
 )
+from .sql_templates import render_sql, SQL_COMMANDS
+
+
+def _split_tables(value):
+    """Parse a comma-separated --tables option into a clean list."""
+    if not value:
+        return []
+    return [t.strip() for t in value.split(",") if t.strip()]
 
 
 def main():
@@ -47,6 +55,24 @@ def main():
     p_export = sub.add_parser("export", help="Export a tenant's data to JSON")
     p_export.add_argument("schema_name", help="Tenant ID to export")
     p_export.add_argument("--output", "-o", help="Output file path (default: stdout)")
+
+    # sql - render the SQL for a command without touching the database
+    p_sql = sub.add_parser(
+        "sql",
+        help="Print the SQL a command would run, without connecting to the database",
+    )
+    p_sql.add_argument(
+        "sql_command",
+        choices=SQL_COMMANDS,
+        help="Which command's SQL to render",
+    )
+    p_sql.add_argument("tenant_id", nargs="?", help="Tenant ID (or source ID for clone)")
+    p_sql.add_argument("target_id", nargs="?", help="Target tenant ID (clone only)")
+    p_sql.add_argument(
+        "--tables",
+        help="Comma-separated table names (used by clone & export SQL)",
+    )
+    p_sql.add_argument("--output", "-o", help="Write the SQL to a file instead of stdout")
 
     args = parser.parse_args()
 
@@ -88,6 +114,32 @@ def main():
 
     elif args.command == "export":
         export_schema(args.schema_name, output_path=args.output)
+
+    elif args.command == "sql":
+        cmd = args.sql_command
+        tables = _split_tables(args.tables)
+        if cmd == "list":
+            output = render_sql("list")
+        elif cmd == "clone":
+            if not args.tenant_id or not args.target_id:
+                parser.error("sql clone requires <source_id> <target_id>")
+            output = render_sql(
+                "clone",
+                source_id=args.tenant_id,
+                target_id=args.target_id,
+                tables=tables,
+            )
+        else:
+            if not args.tenant_id:
+                parser.error(f"sql {cmd} requires <tenant_id>")
+            output = render_sql(cmd, tenant_id=args.tenant_id, tables=tables)
+
+        if args.output:
+            with open(args.output, "w") as fh:
+                fh.write(output + "\n")
+            print(f"Wrote {cmd} SQL to {args.output}")
+        else:
+            print(output)
 
 
 if __name__ == "__main__":

@@ -115,6 +115,27 @@ supabase-schemas export my-tenant --output dump.json # writes to file
 # Drop a schema (DESTRUCTIVE - asks for confirmation)
 supabase-schemas drop my-tenant
 supabase-schemas drop my-tenant --force   # skip confirmation
+
+# Render the SQL a command would run, WITHOUT touching the database
+supabase-schemas sql create my-tenant
+supabase-schemas sql drop my-tenant
+supabase-schemas sql clone acme-prod acme-staging --tables "orders,products"
+supabase-schemas sql export my-tenant --tables "orders,products"
+supabase-schemas sql migrate my-tenant
+supabase-schemas sql list
+supabase-schemas sql create my-tenant -o create.sql   # write to a file
+```
+
+### `sql` - generate SQL with no connection
+
+`sql <command>` prints the exact statements the matching command issues, as
+plain text. It needs no `DATABASE_URL` and no `psycopg2`, which makes it handy
+for reviewing destructive operations before running them, piping into `psql`,
+or generating per-tenant SQL in CI. The same templates power the
+supabase-schemas web playground, so the SQL you preview there matches the CLI.
+
+```bash
+supabase-schemas sql create acme-corp | psql "$DATABASE_URL"
 ```
 
 ---

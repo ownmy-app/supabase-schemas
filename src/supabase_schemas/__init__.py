@@ -11,6 +11,15 @@ from .schema_manager import (
     export_schema,
     PSYCOPG2_AVAILABLE,
 )
+from .sql_templates import (
+    build_create_sql,
+    build_list_sql,
+    build_drop_sql,
+    build_clone_sql,
+    build_export_sql,
+    build_migrate_sql,
+    render_sql,
+)
 
 __all__ = [
     "create_app_schema",
@@ -24,4 +33,11 @@ __all__ = [
     "clone_schema",
     "export_schema",
     "PSYCOPG2_AVAILABLE",
+    "build_create_sql",
+    "build_list_sql",
+    "build_drop_sql",
+    "build_clone_sql",
+    "build_export_sql",
+    "build_migrate_sql",
+    "render_sql",
 ]

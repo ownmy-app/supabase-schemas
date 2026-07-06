@@ -123,3 +123,47 @@ def test_export_schema_function_exists():
     from supabase_schemas import clone_schema, export_schema
     assert callable(clone_schema)
     assert callable(export_schema)
+
+
+def test_sql_templates_no_db_required():
+    """SQL templates render valid-looking SQL with no database connection."""
+    from supabase_schemas import (
+        build_create_sql,
+        build_drop_sql,
+        build_clone_sql,
+        build_export_sql,
+        build_migrate_sql,
+        build_list_sql,
+    )
+
+    create = build_create_sql("acme-corp")
+    assert "app_acme_corp" in create
+    assert "ensure_schema_exposed('app_acme_corp')" in create
+    assert "_migrations" in create
+    assert "auth.users" in create
+
+    drop = build_drop_sql("acme-corp")
+    assert 'DROP SCHEMA IF EXISTS "app_acme_corp" CASCADE;' in drop
+
+    clone = build_clone_sql("acme-prod", "acme-staging", tables=["orders", "products"])
+    assert "app_acme_prod" in clone and "app_acme_staging" in clone
+    assert '(LIKE "app_acme_prod"."orders" INCLUDING ALL)' in clone
+
+    export = build_export_sql("acme-corp", tables=["orders"])
+    assert "COUNT(*)" in export and "app_acme_corp" in export
+
+    migrate = build_migrate_sql("acme-corp")
+    assert 'SET search_path TO "app_acme_corp", public;' in migrate
+
+    assert "information_schema.schemata" in build_list_sql()
+
+
+def test_render_sql_dispatch():
+    """render_sql dispatches to the right template per command."""
+    from supabase_schemas import render_sql
+
+    assert "DROP SCHEMA" in render_sql("drop", tenant_id="acme")
+    assert "ensure_schema_exposed" in render_sql("create", tenant_id="acme")
+    assert "app_a" in render_sql("clone", source_id="a", target_id="b")
+    with pytest.raises(ValueError):
+        render_sql("nope", tenant_id="x")
